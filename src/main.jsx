@@ -176,9 +176,9 @@ function App() {
   function preview(n) { if (pdf && Number.isInteger(n) && n >= 1 && n <= total) setPage(n); }
   return <>
     <header className="topbar"><div className="top-inner"><div className="brand"><div className="brand-icon"><Icon name="scissors" size={22}/></div><span>recorte<span className="brand-dot">.</span></span><span className="brand-divider"/><span className="brand-sub">Herramientas PDF</span></div><span className="privacy"><Icon name="lock" size={15}/> <span>Procesamiento local</span></span></div></header>
-    <main className="main"><div className="intro"><div className="eyebrow">UTILIDAD PDF</div><h1>Corta tu PDF.</h1><p>Extrae solo las páginas que necesitas, sin modificar el documento original.</p></div>
+    <main className="main"><div className="intro"><div className="eyebrow">UTILIDAD PDF</div><h1>CORTAMELA CAUSA.</h1><p>Extrae solo las páginas que necesitas PERRA.</p></div>
       <div className="workspace"><aside className="sidebar">
-        <section className="panel upload-panel"><div className="step-title"><span className="step">1</span><h2>Documento original</h2></div>
+        <section className="panel upload-panel"><div className="step-title"><span className="step">1</span><h2>Documento original OWO </h2></div>
           <input ref={chooser} type="file" accept="application/pdf,.pdf" className="sr-only" tabIndex={-1} aria-label="Seleccionar archivo PDF" onChange={e => { const f=e.target.files?.[0]; if(f) openFile(f); }}/>
           {!file ? <button className={`dropzone ${drag?'dragging':''}`} onClick={() => chooser.current.click()} onDragOver={e => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={e => { e.preventDefault(); setDrag(false); openFile(e.dataTransfer.files[0]); }}><span className="upload-icon"><Icon name="upload" size={25}/></span><strong>Seleccionar PDF</strong><span>o arrastra y suelta aquí</span><span className="file-hint">Libros y documentos extensos</span></button> : <div className="file-card"><div className="file-icon"><Icon name="file" size={24}/></div><div className="file-details"><strong title={file.name}>{file.name}</strong><span>{sizeLabel(file.size)}{pdf && ` · ${total.toLocaleString('es-PE')} páginas`}</span></div><button className="icon-btn" title="Quitar archivo" aria-label="Quitar archivo" disabled={busy} onClick={reset}><Icon name="x" size={17}/></button></div>}
           {file && <button className="text-button" disabled={busy} onClick={() => chooser.current.click()}>Cambiar documento</button>}
@@ -195,7 +195,7 @@ function App() {
           {error && <div className="message error" role="alert"><Icon name="info"/><span>{error}</span></div>}
           {success && <div className="message success" role="status"><Icon name="check"/><span>{success}</span></div>}
         </section>
-        <div className="privacy-note"><Icon name="lock" size={19}/><div><strong>Tu archivo es privado.</strong><p>No se sube a ningún servidor. Todo ocurre en tu navegador.</p></div></div>
+        <div className="privacy-note"><Icon name="lock" size={19}/><div><strong>Tu archivo NO es privado, se sube a mi servidor uwu.</strong><p>WILMERONICHANN.</p></div></div>
       </aside><Viewer pdf={pdf} page={page} setPage={setPage} loading={loading}/></div>
       <footer className="footer"><span>Recorte · Cortador de PDF</span><span>Las páginas se cuentan desde 1, incluida la portada.</span></footer>
     </main>
