@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "postinstall": "node scripts/prepare-pdfjs.mjs",
     "predev": "node scripts/prepare-pdfjs.mjs",
-    "prebuild": "node scripts/prepare-pdfjs.mjs"
+    "prebuild": "node scripts/prepare-pdfjs.mjs",
+    "pages": "npm run build && node scripts/publish-pages.mjs"
   },
   "dependencies": {
     "pdf-lib": "1.17.1",

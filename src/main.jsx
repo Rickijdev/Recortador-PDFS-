@@ -21,7 +21,7 @@ const paths = {
 };
 function Icon({ name, size=18 }) { return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>; }
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
-const num = value => Number(value);
+const num = value => /^\d+$/.test(value) ? Number(value) : NaN;
 const sizeLabel = n => n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
 
 function Viewer({ pdf, page, setPage, loading }) {
@@ -80,7 +80,7 @@ function Viewer({ pdf, page, setPage, loading }) {
     };
   }, [pdf, page, width, zoom]);
   const go = () => {
-    const n = Number(draft);
+    const n = num(draft);
     if (Number.isInteger(n) && draft.trim() && pdf) { const next = clamp(n, 1, pdf.numPages); setPage(next); setDraft(String(next)); }
     else setDraft(String(page));
   };
@@ -88,7 +88,7 @@ function Viewer({ pdf, page, setPage, loading }) {
     <div className="viewer-heading"><div className="section-title"><Icon name="eye"/><h2>Vista previa</h2></div><span className="muted small">{pdf ? `Página ${page.toLocaleString('es-PE')} de ${pdf.numPages.toLocaleString('es-PE')}` : 'Sin documento'}</span></div>
     <div className="toolbar">
       <div className="tool-group"><button className="icon-btn" title="Página anterior" aria-label="Página anterior" disabled={!pdf || page <= 1} onClick={() => setPage(page - 1)}><Icon name="left"/></button>
-      <input className="page-input" type="text" inputMode="numeric" aria-label="Ir a la página" value={draft} disabled={!pdf} onChange={e => setDraft(e.target.value.replace(/\D/g, ''))} onBlur={go} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); go(); e.currentTarget.blur(); } }}/><span className="small muted">/ {pdf?.numPages ?? '—'}</span>
+      <input className="page-input" type="text" inputMode="numeric" aria-label="Ir a la página" value={draft} disabled={!pdf} onChange={e => setDraft(e.target.value.trim())} onBlur={go} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); go(); e.currentTarget.blur(); } }}/><span className="small muted">/ {pdf?.numPages ?? '—'}</span>
       <button className="icon-btn" title="Página siguiente" aria-label="Página siguiente" disabled={!pdf || page >= pdf.numPages} onClick={() => setPage(page + 1)}><Icon name="right"/></button></div>
       <div className="tool-group"><button className="icon-btn" title="Alejar" aria-label="Alejar" disabled={!pdf || zoom <= 50} onClick={() => setZoom(z => Math.max(50,z-25))}><Icon name="minus"/></button><span className="zoom small">{zoom}%</span><button className="icon-btn" title="Acercar" aria-label="Acercar" disabled={!pdf || zoom >= 200} onClick={() => setZoom(z => Math.min(200,z+25))}><Icon name="plus"/></button><span className="tool-divider"/><button className="icon-btn" title="Ajustar ancho" aria-label="Ajustar ancho" disabled={!pdf} onClick={() => setZoom(100)}><Icon name="fit"/></button></div>
     </div>
@@ -130,7 +130,7 @@ function App() {
     try {
       const bytes = await next.arrayBuffer();
       if (current !== version.current) return;
-      const assets = new URL(`${import.meta.env.BASE_URL}pdfjs/`, window.location.href);
+      const assets = new URL('pdfjs/', new URL(import.meta.env.BASE_URL, document.baseURI));
       const task = pdfjs.getDocument({ data: bytes, isEvalSupported: false, useSystemFonts: true, cMapUrl: new URL("cmaps/", assets).href, cMapPacked: true, standardFontDataUrl: new URL("standard_fonts/", assets).href });
       loadTask.current = task;
       const doc = await task.promise;
@@ -139,10 +139,11 @@ function App() {
     } catch (e) {
       if (current !== version.current) return;
       setError(e.name === 'PasswordException' ? 'El PDF tiene contraseña. Abre una copia desbloqueada.' : 'No se pudo abrir este PDF. Comprueba que el archivo sea válido y no esté dañado.');
+      loadTask.current?.destroy().catch(() => {}); loadTask.current = null;
       setLoading(false);
     }
   }
-  function changeRange(setter, value) { setter(value.replace(/\D/g, '')); setSuccess(''); setError(''); }
+  function changeRange(setter, value) { setter(value.trim()); setSuccess(''); setError(''); }
   function cut(event) {
     event.preventDefault();
     if (!valid || !file || job.current) return;
