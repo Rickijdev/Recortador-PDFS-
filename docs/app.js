@@ -45,7 +45,13 @@ function Viewer({ pdf, page, setPage, loading }) {
     useEffect(() => { setZoom(100); }, [pdf]);
     useEffect(() => {
         const element = viewport.current;
-        const observer = new ResizeObserver(([entry]) => setWidth(Math.max(100, Math.floor(entry.contentRect.width) - 48)));
+        // Measure a stable scrollport, independent of the rendered page height.
+    const measure = () => {
+      const next = Math.max(100, element.clientWidth - 48);
+      setWidth(previous => previous === next ? previous : next);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
         observer.observe(element);
         return () => observer.disconnect();
     }, []);
